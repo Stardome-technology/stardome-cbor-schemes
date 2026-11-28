@@ -29,7 +29,7 @@
 - [x] 3.1 README version table gains both rows
   (`stardome_attestation_request_schema_v2.1.0 | 2.1.0 | ALL`,
   `stardome_attestation_schema_v2.1.0 | 2.1.0 | ALL`).
-- [ ] 3.2 Quality Gate: `openspec validate add-host-auth-attestation-schema
+- [x] 3.2 Quality Gate: `openspec validate add-host-auth-attestation-schema
   --strict` green; both new files parse as valid CDDL (if a CDDL checker is
   available in-repo; otherwise the additivity diff is the gate); no existing
   schema file modified (`git diff --stat origin/main` touches only the two new
