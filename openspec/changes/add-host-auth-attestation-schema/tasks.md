@@ -6,7 +6,7 @@
 
 ## Phase 1 — request schema v2.1.0
 
-- [ ] 1.1 Create `stardome_attestation_request_schema_v2.1.0.cddl` derived from
+- [x] 1.1 Create `stardome_attestation_request_schema_v2.1.0.cddl` derived from
   v2.0.0: add `? 9: bstr ; host_auth_proof` and `? 10: uint ; host_auth_type`
   (1 = SHA256(challenge‖secret), 2 = HMAC-SHA256(K_host_auth,
   challenge‖epoch_hash‖shcap_policy_id)); header comment states ADDITIVITY over
