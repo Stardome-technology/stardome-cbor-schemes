@@ -11,7 +11,7 @@
   (1 = SHA256(challenge‖secret), 2 = HMAC-SHA256(K_host_auth,
   challenge‖epoch_hash‖shcap_policy_id)); header comment states ADDITIVITY over
   v2.0.0 and that unknown `host_auth_type` values are refused module-side.
-- [ ] 1.2 Additivity proof: `git diff --no-index` v2.0.0 vs v2.1.0 shows only
+- [x] 1.2 Additivity proof: `git diff --no-index` v2.0.0 vs v2.1.0 shows only
   additions (no changed/removed line); a v2.0.0 request still validates under
   v2.1.0 (new keys optional). Evidence banked.
 
