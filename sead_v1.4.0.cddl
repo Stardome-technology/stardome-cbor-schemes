@@ -9,11 +9,16 @@
 ;  - the optional tree_cid (field 96) on edge_commit_body, carrying the IPFS
 ;    CID of the Merkle tree produced alongside the committed attestation
 ;    artifact.
-; No existing type, body, or field is changed or renumbered. Every v1.3.0 event
-; MUST keep validating unchanged under this schema (explicit conformance
-; requirement — verifiers MUST NOT reject v1.3.0 events on the version bump);
-; commits that omit field 96 are byte-for-byte compatible with v1.3.0 (which in
-; turn is compatible with v1.2.0 for attestation commits).
+;  - storage_receipt_body realignment: the in-body signature (key 7) is
+;    REMOVED — storage receipts are envelope-signed like every other SEAD
+;    body — and retention_policy (key 6) becomes OPTIONAL and advisory (no
+;    node acts on it). No producer of event type 40 exists, so no deployed
+;    data carries key 7.
+; Every v1.3.0 event MUST keep validating unchanged under this schema
+; (explicit conformance requirement — verifiers MUST NOT reject v1.3.0 events
+; on the version bump); commits that omit field 96 are byte-for-byte
+; compatible with v1.3.0 (which in turn is compatible with v1.2.0 for
+; attestation commits).
 ;
 ; Carried over from v1.3.0: the optional payload_kind (field 95) on
 ; edge_commit_body, tagging a commit as an internal-message digest commit
@@ -322,8 +327,7 @@ storage_receipt_body = {
   3: hash32,          ; payload_hash
   4: tstr,            ; storage_cid (IPFS CID or other identifier)
   5: timestamp,
-  6: uint,            ; retention_policy
-  7: sig,             ; storage actor signature (or edge signature if same)
+  ? 6: uint,          ; retention_policy (optional; advisory — no node acts on it)
   * dag_links
 }
 
