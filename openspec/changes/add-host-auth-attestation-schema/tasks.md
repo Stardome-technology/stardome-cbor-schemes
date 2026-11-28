@@ -26,7 +26,7 @@
 
 ## Phase 3 — README + validation
 
-- [ ] 3.1 README version table gains both rows
+- [x] 3.1 README version table gains both rows
   (`stardome_attestation_request_schema_v2.1.0 | 2.1.0 | ALL`,
   `stardome_attestation_schema_v2.1.0 | 2.1.0 | ALL`).
 - [ ] 3.2 Quality Gate: `openspec validate add-host-auth-attestation-schema
