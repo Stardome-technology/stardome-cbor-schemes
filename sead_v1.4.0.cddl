@@ -2,11 +2,18 @@
 ; SEAD — Stardome Edge Accountability DAG
 ; Schema Version: 1.4.0
 ; ============================================================
-; v1.4.0 is ADDITIVE over v1.3.0: it adds the token_signing_key_authorization
-; event (type 12, next free in the 1x authority block) and its body. No
-; existing type, body, or field is changed or renumbered. Every v1.3.0 event
+; v1.4.0 is ADDITIVE over v1.3.0. It adds:
+;  - the token_signing_key_authorization event (type 12, next free in the 1x
+;    authority block) and its body: the org delegates a per-edge key used ONLY
+;    to sign sead_auth_token auth tokens;
+;  - the optional tree_cid (field 96) on edge_commit_body, carrying the IPFS
+;    CID of the Merkle tree produced alongside the committed attestation
+;    artifact.
+; No existing type, body, or field is changed or renumbered. Every v1.3.0 event
 ; MUST keep validating unchanged under this schema (explicit conformance
-; requirement — verifiers MUST NOT reject v1.3.0 events on the version bump).
+; requirement — verifiers MUST NOT reject v1.3.0 events on the version bump);
+; commits that omit field 96 are byte-for-byte compatible with v1.3.0 (which in
+; turn is compatible with v1.2.0 for attestation commits).
 ;
 ; Carried over from v1.3.0: the optional payload_kind (field 95) on
 ; edge_commit_body, tagging a commit as an internal-message digest commit
@@ -70,7 +77,7 @@ event_type = &(
   org_key_revoke: 2,
   edge_authorization: 10,
   edge_revocation: 11,
-  token_signing_key_authorization: 12
+  token_signing_key_authorization: 12,
   edge_commit: 20,
   edge_batch_head: 21,
   edge_fault_proof: 30,
@@ -231,6 +238,9 @@ edge_commit_body = {
                        ; present only when != "attestation"
                        ; (message commits carry the SHAKE256 digest of the raw
                        ; message bytes in field 3; raw bytes never enter the body)
+  ? 96: tstr,          ; tree_cid — IPFS CID (text form) of the Merkle tree for
+                       ; the committed artifact. OPTIONAL: absent means the tree
+                       ; was not pinned ("not pinned" is a valid, unchanged state).
   * dag_links
 }
 
@@ -249,6 +259,20 @@ edge_commit_body = {
 ; - "attestation" (default / absent): payload_hash is the SHAKE256 digest of the hardware
 ;   attestation artifact. Field 95 MUST be omitted for attestation commits.
 ; - A peer MAY request the artifact by payload_hash only for the message and attestation kinds.
+
+; Semantic use of tree_cid (field 96) for EdgeCommit:
+; - The value is the IPFS CID (text form, e.g. CIDv1) of the Merkle tree the module
+;   produced for the committed attestation artifact. It is metadata ABOUT the artifact
+;   the commit already binds via payload_hash (field 3); it is NOT a new identity object
+;   and MUST NOT be confused with payload_hash.
+; - Field 96 is OPTIONAL. Absent means the tree was not pinned; this is a valid state and
+;   verifiers MUST NOT require it. /verify behaviour is unchanged by its presence or absence.
+; - Representation deviation note: DAG bodies conventionally carry hashes, not strings.
+;   Field 96 deliberately carries the CID as tstr because the CID is the retrieval key —
+;   hashing it would require a side table to recover it. Precedent: storage_receipt key 4
+;   (storage_cid, tstr).
+; - Resolution path: payload_hash -> edge_commit (field 3) -> tree_cid (field 96) -> IPFS
+;   retrieve of the tree bytes.
 
 ; ===============================
 ; SEMANTIC RULES (informal)
