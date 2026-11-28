@@ -21,7 +21,7 @@
   add `? 11: uint ; host_auth_verdict` (1 = proved, 2 = legacy-absent); header
   comment states ADDITIVITY over v2.0.1 and that a refused request produces no
   attestation (no "refused" verdict value).
-- [ ] 2.2 Additivity proof: `git diff --no-index` v2.0.1 vs v2.1.0 shows only
+- [x] 2.2 Additivity proof: `git diff --no-index` v2.0.1 vs v2.1.0 shows only
   additions; a v2.0.1 attestation still validates under v2.1.0. Evidence banked.
 
 ## Phase 3 — README + validation
