@@ -1,0 +1,76 @@
+; ============================================================
+; SEAD Auth Token
+; Schema Version: 1.1.0
+; ============================================================
+; v1.1.0 adds the optional edge_id (field 9) INSIDE the signed field set and
+; brings payload_hash (field 8) inside the signed set for per-edge tokens.
+; v1.0.0 tokens (field 9 absent) still parse under this grammar and keep their
+; original signature semantics (signature over fields 1-4 only).
+;
+; VERSION GATE: the presence of field 9 selects the signature rule.
+;   field 9 PRESENT  -> per-edge token (v1.1.0): signature covers {1,2,3,4,8,9}
+;   field 9 ABSENT   -> org-wide token (v1.0.0 compatible): signature covers {1,2,3,4}
+
+auth_token = {
+  1: org_id,      ; id
+  2: tstr,        ; scope
+  3: uint,        ; expiry
+  4: bstr,        ; nonce
+  5: sig          ; signature — see signed-fields note below
+  ? 6: tstr,      ; audience
+  ? 7: tstr,      ; action
+  8: hash32,      ; payload_hash
+  ? 9: id,        ; edge_id — when present, signature MUST cover it
+}
+
+; ---------- signed fields ----------
+; The signature is computed over the canonical CBOR encoding of a map
+; containing EXACTLY the signed fields (contiguous signed map, not scattered
+; byte ranges of the token).
+;
+; field 9 PRESENT  (per-edge token, v1.1.0):
+;   signed map = { 1: org_id, 2: scope, 3: expiry, 4: nonce, 8: payload_hash, 9: edge_id }
+;   Rationale for including field 8: a network attacker who could rewrite
+;   payload_hash could redirect a valid token to a different upload; including
+;   it closes the v1.0.0 payload_hash signature-exclusion wart.
+;   Rationale for including field 9: the verifier resolves the token key by
+;   (org_id, edge_id); if edge_id were unsigned an attacker could rewrite it
+;   and make the verifier resolve a different key.
+;
+; field 9 ABSENT  (org-wide token, v1.0.0 compatible):
+;   signed map = { 1: org_id, 2: scope, 3: expiry, 4: nonce }
+;   The payload_hash binding is ADVISORY for legacy org-wide tokens: it is
+;   present on the wire but NOT covered by the signature. This is a known
+;   pre-existing wart retained for backward compatibility with offline-minted
+;   broker / gen-token tokens. New deployments MUST use per-edge tokens
+;   (field 9 present) where payload_hash IS signed.
+;
+; Verifier rule:
+;   token HAS edge_id (field 9) -> resolve (org_id, edge_id) token key;
+;     signature MUST verify under that key.
+;   token OMITS edge_id        -> org-wide token; resolve org_pk;
+;     signature MUST verify under org_pk using the v1.0.0 signed map.
+
+; ---------- field semantics ----------
+;
+; org_id should match the org_id value within SEAD
+;
+;	scope
+; Allowed values:
+; - ipfs_pin
+;
+; expiry (unix timestamp)
+;
+; nonce is a challenge random value
+;
+; audience to restrict token usage among organizations
+;
+; action to bind the token to a specific method.
+; Allowed values:
+; - pin
+;
+; payload_hash to bind the token to the CID.
+; Prevents token reuse across uploads.
+;
+; edge_id (field 9): the edge whose token-signing key produced this token.
+; Bound into the signature when present (see signed-fields note above).
