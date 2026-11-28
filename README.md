@@ -27,10 +27,12 @@ stardome_<..>_scheme_vXX.XX.XX_Y
 | sead_v1.4.0 | 1.4.0 | ALL |
 | stardome-merkle-tree | n/a | ALL |
 | stardome_attestation_request_schema_v2.0.0 | 2.0.0 | ALL |
+| stardome_attestation_request_schema_v2.1.0 | 2.1.0 | ALL |
 | stardome_attestation_scheme_v1.0.0_0 | 1.0.0 | SGE |
 | stardome_attestation_scheme_v1.0.0_1 | 1.0.0 | SSP |
 | stardome_attestation_schema_v2.0.0 | 2.0.0 | ALL |
 | stardome_attestation_schema_v2.0.1 | 2.0.1 | ALL |
+| stardome_attestation_schema_v2.1.0 | 2.1.0 | ALL |
 | stardome_attestation_tree_scheme_v1.0.0_0 | 1.0.0 | SGE |
 | stardome_attestation_tree_scheme_v1.0.0_1 | 1.0.0 | SSP |
 | stardome_attestation_tree_schema_v2.0.0 | 2.0.0 | ALL |

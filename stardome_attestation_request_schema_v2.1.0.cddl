@@ -1,0 +1,63 @@
+; Payload Schema for the FLAG_STARDOME_ATTESTATION Stardome attestation request
+; Version 2.1.0
+; This schema defines the CBOR structure of the request payload sent by the host device to the Stardome modules
+; to request a Stardome attestation.
+;
+; ADDITIVITY over v2.0.0: this version adds two OPTIONAL keys (9 host_auth_proof,
+; 10 host_auth_type). No v2.0.0 key is changed, renumbered, or removed, so every
+; v2.0.0 request keeps validating under this schema. Verifiers MUST NOT reject a
+; request on the version bump alone.
+
+; -----------------------------------------------------------------------------
+; 1. Payload structure
+; -----------------------------------------------------------------------------
+
+stardome_attestation_request = {
+  1: bstr,      ; epoch
+  2: bstr,      ; previous_mark_w_hash
+  3: bstr,      ; nonce
+  4: bstr,      ; shcap_policy_id
+  5: [+ bstr ],	; source_data
+  6: bstr,    	; stardome_chain_data
+  7: bool,      ; with_leaf_hashes
+  ? 8: uint,    ; host_time_claim
+  ? 9: bstr,    ; host_auth_proof
+  ? 10: uint,   ; host_auth_type
+}
+
+; where:
+;
+; epoch is the Stardome Epoch, either the previously accepted or the new one, provided as raw bytes
+;
+;	previous_mark_w_hash is the hash linkage to the previous Stardome Mark drift window;
+;
+; nonce is a challenge random value 
+;
+; shcap_policy_id is an identifier of the adopted Stardome Mark computation policy and the SHCAP version;
+;
+; source_data is an array where the values are the source data to use as values for the leaf nodes, provided as raw bytes.
+; The data is mapped to the `leaf_source` leaf slots as defined in the selected Stardome attestation tree schema, starting from the first `leaf_source` index (fixed leaves are device-owned and are not provided by the request).
+;
+; stardome_chain_data is the hash linkage to another Stardome attestation (Stardome Chain of Custody)
+;
+; with_leaf_hashes is a boolean value to request to include leaf hashes within the Stardome attestation response.
+;
+; host_time_claim is the optional host-declared timestamp (raw uint, Unix seconds) submitted for the
+; module to cross-check against its own RTC; the module does not alter the claimed value and echoes it
+; verbatim as the host_time_claim (key 17) of the Stardome attestation when present; its absence means
+; the integrator supplies no host time (the no_host_time case).
+;
+; host_auth_proof is the optional host proof of possession of the enrolment secret, provided as raw bytes.
+; Its construction is selected by host_auth_type:
+;   type 1: SHA256(challenge || secret)
+;   type 2: HMAC-SHA256(K_host_auth, challenge || epoch_hash || shcap_policy_id)
+; The challenge is obtained from the module via HOST_CHALLENGE_GET (0x4E) and is consumed on presentation
+; of this request regardless of the proof outcome.
+;
+; host_auth_type is the optional selector for the host_auth_proof construction (raw uint). The semantic
+; domain is {1, 2}; any other value MUST be refused by the module (a schema cannot express a two-value
+; enum without breaking forward-compatibility, so the refusal is a module-side rule).
+;
+; Presence rules (module-side): both keys absent on a module WITH K_host_auth -> refusal
+; (ADS_ERROR_HOST_AUTH_REQUIRED); both keys absent on a legacy module (no K_host_auth) -> accepted with
+; host_auth_verdict = legacy-absent; host_auth_proof present without host_auth_type (or vice versa) -> refusal.

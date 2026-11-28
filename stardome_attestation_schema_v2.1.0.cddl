@@ -1,0 +1,56 @@
+; Schema for the Stardome attestation
+; Version 2.1.0
+; This schema defines the CBOR structure of the Stardome attestation computed by a third-party software process that adopts the Stardome digital signature technology
+;
+; ADDITIVITY over v2.0.1: this version adds one OPTIONAL key (11 host_auth_verdict).
+; No v2.0.1 key is changed, renumbered, or removed, so every v2.0.1 attestation
+; keeps validating under this schema. Verifiers MUST NOT reject an attestation on
+; the version bump alone.
+
+; -----------------------------------------------------------------------------
+; 2. Stardome attestation computed by third-party software
+; -----------------------------------------------------------------------------
+
+stardome_attestation = {
+  1: bstr,		    		; ext_id
+  2: bstr,		    		; xmss_pk
+  3: bstr,				    ; stardome_attestation_tree_schema_definition
+  4: bstr,				    ; merkle_root
+  5: bstr,				    ; xmss_sig
+  6: bstr,            ; previous_att
+  7: uint,				    ; counter
+  ? 8: bstr,          ; nonce
+  ? 9: [+ bstr ],	  	; leaf_hashes
+  ? 10: bstr,         ; stardome_chain_data
+  ? 11: uint,         ; host_auth_verdict
+}
+
+; where:
+;
+; ext_id is the third-party provided digital identity, such PKI certificates, provided as raw bytes
+;
+; xmss_pk is the signing party XMSS public key, provided as raw bytes
+;
+; stardome_attestation_tree_schema_definition is a list Stardome attestation tree’s features, inherited from the accepted Stardome attestation tree schema
+; 
+; merkle_root is the Stardome attestation tree’s Merkle Root, provided as raw bytes
+;
+; xmss_sig is the XMSS Signature of the merkle_root, provided as raw bytes
+;
+; previous_att is the hash of the previous Stardome attestation, provided as raw bytes
+;
+; counter is the value of Stardome attestation counter
+;
+; nonce is the received challenge nonce value 
+;
+; leaf_hashes is an array where the values are the leaf nodes hashes, provided as raw bytes.
+;
+; stardome_chain_data is the hash linkage to another Stardome attestation (Stardome Chain of Custody)
+
+
+; host_auth_verdict is the optional host-auth verdict (raw uint): 1 = proved (a valid host_auth_proof was
+; presented with the request), 2 = legacy-absent (a pre-upgrade device with no K_host_auth). A refused
+; request produces no attestation at all, so there is no "refused" verdict value; the field is present
+; only on attestations that were produced.
+
+; For the stardome_attestation_tree_schema_definition schema refer to the stardome_attestation_tree_schema_v2.0.1.cddl document.
