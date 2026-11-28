@@ -53,4 +53,4 @@ stardome_attestation = {
 ; request produces no attestation at all, so there is no "refused" verdict value; the field is present
 ; only on attestations that were produced.
 
-For the stardome_attestation_tree_schema_definition schema reder to the stardome_attestation_tree_schema_definition_v2.0.1.cddl document.
+; For the stardome_attestation_tree_schema_definition schema refer to the stardome_attestation_tree_schema_v2.0.1.cddl document.

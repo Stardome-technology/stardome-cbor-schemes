@@ -17,7 +17,7 @@
 
 ## Phase 2 — attestation schema v2.1.0
 
-- [ ] 2.1 Create `stardome_attestation_schema_v2.1.0.cddl` derived from v2.0.1:
+- [x] 2.1 Create `stardome_attestation_schema_v2.1.0.cddl` derived from v2.0.1:
   add `? 11: uint ; host_auth_verdict` (1 = proved, 2 = legacy-absent); header
   comment states ADDITIVITY over v2.0.1 and that a refused request produces no
   attestation (no "refused" verdict value).
