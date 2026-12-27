@@ -7,21 +7,20 @@
   # (e.g. https://github.com/nervosnetwork/merkle-tree.git). No clone carries an
   # `upstream` git remote; agents never fetch or push it.
   # If no live upstream exists: "none (stripped snapshot)".
-- integration branch: stardome-stripped   # stardome-stripped | stardome-stripped-v2
-  # protected — never push directly
-- the inherited main/master branch (present on origin from the upstream history) is
-  sync staging: it is updated ONLY by the human two-step sync below — agents never
-  commit, merge, or rebase it
+- default branch: main         # protected — never push directly
+  # (branch-model change 2026-12-27, human decision: the stardome-stripped
+  # integration branch was retired; PRs #13/#14/#15 already squash-merged into
+  # main. main is the single integration branch.)
 - submodules are checked out DETACHED at the pinned commit: never commit on a detached
-  HEAD — always spin the work branch from origin/<integration-branch> first
-- one unit of work = one short-lived branch, spun from origin/<integration-branch>:
+  HEAD — always spin the work branch from origin/main first
+- one unit of work = one short-lived branch, spun from origin/main:
   - feat/<short-descriptive-name>   # features; OpenSpec change ⇒ feat/<change-id>
   - bug/<short-descriptive-name>    # bug fixes
-- merge back: squash MR/PR into <integration-branch>, then delete the work branch
+- merge back: squash PR into main, then delete the work branch
 - consumption: the parent repo bumps the submodule pointer to the merged commit —
   do not merge the submodule branch inside the parent
 - NEVER:
   - push directly to a protected branch (incl. upstream main/master)
   - force-push a protected branch
   - reuse an already-merged branch
-  - commit directly into main/master/dev/stardome-stripped*
+  - commit directly into main/master/dev
